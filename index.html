@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="description" content="League table, player stats and fixtures for The Wheatsheaf pool team in the Country House Pool League.">
   <title>The Wheatsheaf Pool Team</title>
   <style>
@@ -427,6 +430,55 @@
 
     footer .share { margin-top: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 0.75rem; opacity: 0.8; }
     footer .share img { display: block; }
+    footer .share-tools {
+      margin-top: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      max-width: 100%;
+    }
+    footer .share-tools .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      width: 100%;
+    }
+    footer .share-tools button.share-page,
+    footer .share-tools a.open-browser {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--felt-dark);
+      border-radius: 999px;
+      padding: 0.42rem 0.85rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+    footer .share-tools button.share-page:focus-visible,
+    footer .share-tools a.open-browser:focus-visible {
+      outline: 2px solid var(--felt);
+      outline-offset: 2px;
+    }
+    footer .share-tools a.open-browser:hover,
+    footer .share-tools a.open-browser:focus {
+      color: var(--felt-dark);
+    }
+    footer .share-tools .share-url {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-align: center;
+      max-width: 100%;
+    }
     footer .visits { margin-top: 0.6rem; font-size: 0.9rem; font-weight: 600; color: #222; display: flex; align-items: center; justify-content: center; gap: 0.4rem; }
     footer .visits img { display: inline-block; vertical-align: middle; }
     footer a { color: var(--felt); text-underline-offset: 0.15em; }
@@ -442,7 +494,7 @@
       <p class="back-wrap" id="back-wrap" hidden>
         <a class="back-home" href="./">Back to The Wheatsheaf</a>
       </p>
-      <p class="updated">Updated 17 November 2026</p>
+      <p class="updated">Updated 22 November 2026</p>
     </header>
 
     <nav class="season-picker" role="tablist" aria-label="Season">
@@ -8266,11 +8318,60 @@
 
     <footer>
       Data from <a href="https://chpl.leaguerepublic.com/index.html">chpl.leaguerepublic.com</a>
+      <div class="share-tools">
+        <div class="share-actions">
+          <button type="button" class="share-page">Share this page</button>
+          <a class="open-browser" href="https://kk544nmsbt-sudo.github.io/wheatsheaf-pool/" target="_blank" rel="noopener">Open in browser</a>
+        </div>
+        <p class="share-url">https://kk544nmsbt-sudo.github.io/wheatsheaf-pool/</p>
+      </div>
       <div class="share"><img src="qr.png" alt="QR code for this site" width="72" height="84" loading="lazy"><span>Scan to share this site</span></div>
       <div class="visits"><span>Visits:</span> <img src="https://hits.sh/kk544nmsbt-sudo.github.io/wheatsheaf-pool.svg?label=visits&amp;color=1f5135&amp;labelColor=333333&amp;style=flat" alt="visit count" height="22" loading="lazy" referrerpolicy="no-referrer"></div>
     </footer>
   </div>
   <script>
+
+    var SITE_VERSION = '20261122T2212';
+    (function () {
+      var KEY = "siteVersionReloaded";
+      var redirecting = false;
+
+      function alreadyRedirectedTo(ver) {
+        try {
+          if (sessionStorage.getItem(KEY) === ver) return true;
+        } catch (err) {}
+        try {
+          if (new URLSearchParams(location.search).get("v") === ver) return true;
+        } catch (err) {}
+        return false;
+      }
+
+      function checkVersion() {
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("version fetch failed");
+            return res.json();
+          })
+          .then(function (data) {
+            var newVersion = data && data.version;
+            if (!newVersion || newVersion === SITE_VERSION) return;
+            if (redirecting || alreadyRedirectedTo(newVersion)) return;
+            redirecting = true;
+            try { sessionStorage.setItem(KEY, newVersion); } catch (err) {}
+            location.replace(location.pathname + "?v=" + encodeURIComponent(newVersion) + (location.hash || ""));
+          })
+          .catch(function () {});
+      }
+
+      checkVersion();
+      window.addEventListener("pageshow", function () {
+        checkVersion();
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkVersion();
+      });
+    })();
+
 
     (function () {
       var HOME = "the-wheatsheaf";
@@ -8415,6 +8516,52 @@
 
       window.addEventListener("hashchange", applyFromHash);
       applyFromHash();
+    })();
+
+    (function () {
+      var PUBLIC_URL = "https://kk544nmsbt-sudo.github.io/wheatsheaf-pool/";
+      var btn = document.querySelector("button.share-page");
+      if (!btn) return;
+      var copiedTimer = null;
+      var defaultLabel = "Share this page";
+
+      function showCopied() {
+        btn.textContent = "Link copied";
+        if (copiedTimer) clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(function () {
+          btn.textContent = defaultLabel;
+          copiedTimer = null;
+        }, 2000);
+      }
+
+      function fallbackCopy() {
+        var ta = document.createElement("textarea");
+        ta.value = PUBLIC_URL;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "absolute";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        document.body.removeChild(ta);
+        showCopied();
+      }
+
+      function copyLink() {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(PUBLIC_URL).then(showCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      btn.addEventListener("click", function () {
+        if (typeof navigator.share === "function") {
+          navigator.share({ title: document.title, url: PUBLIC_URL }).catch(function () {});
+          return;
+        }
+        copyLink();
+      });
     })();
 
   </script>
